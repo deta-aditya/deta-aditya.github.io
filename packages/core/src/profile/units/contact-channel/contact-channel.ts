@@ -7,6 +7,8 @@ import { createEmail, type Email } from '../email'
 /** A way to reach the owner or see their work. */
 export type ContactChannel = InferUnion<typeof CONTACT_CHANNEL>
 
+export type ContactChannelKind = ContactChannel['kind']
+
 // --- Private ---
 
 const CONTACT_CHANNEL = Union((data) => ({
@@ -24,7 +26,9 @@ const YOUTUBE_URL = 'https://www.youtube.com/@codebedrock'
 const CV_PATH = 'cv/Deta_Aditya_CV.pdf'
 const CV_DOWNLOAD_NAME = 'Deta_Aditya_CV.pdf'
 
-const CHANNEL_LABEL: Readonly<Record<ContactChannel['kind'], string>> = {
+const CHANNEL_KINDS: readonly ContactChannelKind[] = ['email', 'linkedIn', 'gitHub', 'youTube', 'curriculumVitae']
+
+const CHANNEL_LABEL: Readonly<Record<ContactChannelKind, string>> = {
   email: 'Email',
   linkedIn: 'LinkedIn',
   gitHub: 'GitHub',
@@ -42,6 +46,10 @@ export const createContactChannels = (): readonly ContactChannel[] => [
   CONTACT_CHANNEL.youTube({ url: YOUTUBE_URL }),
   CONTACT_CHANNEL.curriculumVitae({ path: CV_PATH, downloadName: CV_DOWNLOAD_NAME }),
 ]
+
+/** Reads a channel kind from text, such as one written in a config file. Unknown text is none. */
+export const parseContactChannelKind = (value: string): Option<ContactChannelKind> =>
+  Option.fromNullable(CHANNEL_KINDS.find((kind) => kind === value))
 
 // --- Selectors ---
 
@@ -66,3 +74,13 @@ export const getDownloadName = (channel: ContactChannel): Option<string> =>
     curriculumVitae: ({ downloadName }) => Option.some(downloadName),
     _: () => Option.none(),
   })
+
+/** The channels of the given kinds, in the order of the list. */
+export const filterChannelsByKind = (
+  channels: readonly ContactChannel[],
+  kinds: readonly ContactChannelKind[],
+): readonly ContactChannel[] => channels.filter((channel) => kinds.includes(channel.kind))
+
+/** The address of the first email channel in the list. */
+export const findEmailAddress = (channels: readonly ContactChannel[]): Option<Email> =>
+  Option.fromNullable(channels.map((channel) => getEmailAddress(channel).getOrNull()).find((address) => address !== null))

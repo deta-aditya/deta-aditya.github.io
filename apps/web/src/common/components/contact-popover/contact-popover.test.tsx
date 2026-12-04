@@ -1,4 +1,5 @@
-import { createContactChannels } from '@deta-aditya/core'
+import { createContactChannels, filterChannelsByKind, findEmailAddress } from '@deta-aditya/core'
+import { Option } from '@detaditya/gado'
 import { render, screen } from '@testing-library/react'
 import { ContactPopover } from './contact-popover'
 
@@ -9,7 +10,10 @@ type Overrides = Partial<Parameters<typeof ContactPopover>[0]>
 const renderPopover = (overrides: Overrides = {}) =>
   render(
     <ContactPopover
-      channels={channels}
+      location="Jakarta, Indonesia"
+      email={findEmailAddress(channels)}
+      links={filterChannelsByKind(channels, ['linkedIn', 'gitHub'])}
+      downloads={filterChannelsByKind(channels, ['curriculumVitae'])}
       isOpen
       copyStatus="idle"
       onToggle={() => {}}
@@ -40,6 +44,28 @@ describe(ContactPopover, () => {
     const { container } = renderPopover()
 
     expect(container.textContent).not.toMatch(/\+?\d[\d\s-]{8,}/)
+  })
+
+  it('shows the location', () => {
+    renderPopover({ location: 'Bandung, Indonesia' })
+
+    expect(screen.getByText('Bandung, Indonesia')).toBeInTheDocument()
+  })
+
+  it('shows only the links it is given', () => {
+    renderPopover({ links: [] })
+
+    expect(screen.queryByRole('link', { name: 'LinkedIn' })).not.toBeInTheDocument()
+  })
+
+  it('has no address and does nothing on copy when there is no email', () => {
+    const onCopy = vi.fn()
+    renderPopover({ email: Option.none(), onCopy })
+
+    screen.getByRole('button', { name: 'Copy email' }).click()
+
+    expect(screen.queryByText('muhammaddetaaditya@gmail.com')).not.toBeInTheDocument()
+    expect(onCopy).not.toHaveBeenCalled()
   })
 
   it('reports the email address when copy is pressed', () => {

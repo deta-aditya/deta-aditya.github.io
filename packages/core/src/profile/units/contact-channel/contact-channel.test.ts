@@ -6,7 +6,10 @@ import {
   getChannelHref,
   getChannelLabel,
   getDownloadName,
+  filterChannelsByKind,
+  findEmailAddress,
   getEmailAddress,
+  parseContactChannelKind,
   type ContactChannel,
 } from './contact-channel'
 
@@ -89,6 +92,40 @@ describe('ContactChannel', () => {
 
     it('returns none for a channel that is not a download', () => {
       expect(getDownloadName(EMAIL)).toEqual(Option.none())
+    })
+  })
+
+  describe('parseContactChannelKind', () => {
+    it('reads every known kind', () => {
+      expect(parseContactChannelKind('linkedIn')).toEqual(Option.some('linkedIn'))
+      expect(parseContactChannelKind('curriculumVitae')).toEqual(Option.some('curriculumVitae'))
+    })
+
+    it('is none for text that is not a kind', () => {
+      expect(parseContactChannelKind('fax')).toEqual(Option.none())
+      expect(parseContactChannelKind('')).toEqual(Option.none())
+    })
+  })
+
+  describe('filterChannelsByKind', () => {
+    it('keeps the channels of the given kinds, in list order', () => {
+      const kept = filterChannelsByKind(createContactChannels(), ['gitHub', 'linkedIn'])
+
+      expect(kept).toEqual([LINKEDIN, GITHUB])
+    })
+
+    it('is empty when no kind is given', () => {
+      expect(filterChannelsByKind(createContactChannels(), [])).toEqual([])
+    })
+  })
+
+  describe('findEmailAddress', () => {
+    it('is the address of the email channel', () => {
+      expect(findEmailAddress(createContactChannels()).getOrNull()).toBe('muhammaddetaaditya@gmail.com')
+    })
+
+    it('is none when the list has no email channel', () => {
+      expect(findEmailAddress([LINKEDIN, CV])).toEqual(Option.none())
     })
   })
 })

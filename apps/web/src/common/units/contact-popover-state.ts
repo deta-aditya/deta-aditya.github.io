@@ -1,9 +1,8 @@
 import { ContactPopoverAction } from './contact-popover-action'
 import { ContactPopoverCommand } from './contact-popover-command'
+import { createCopiedStatus, createFailedCopyStatus, createIdleCopyStatus, type CopyStatus } from './copy-status'
 
 // --- Unit ---
-
-export type CopyStatus = 'idle' | 'copied' | 'failed'
 
 export type ContactPopoverState = {
   readonly isOpen: boolean
@@ -14,7 +13,7 @@ export type ContactPopoverState = {
 
 export const createContactPopoverState = (): ContactPopoverState => ({
   isOpen: false,
-  copyStatus: 'idle',
+  copyStatus: createIdleCopyStatus(),
 })
 
 // --- Transformers ---
@@ -26,7 +25,7 @@ export const contactPopoverReducer = (state: ContactPopoverState, action: Contac
     toggled: () => [{ ...state, isOpen: !state.isOpen }, []],
     dismissed: () => [{ ...state, isOpen: false }, []],
     copyPressed: ({ address }) => [state, [ContactPopoverCommand.copyEmail({ address })]],
-    copySucceeded: () => [{ ...state, copyStatus: 'copied' }, [ContactPopoverCommand.resetCopyStatusLater()]],
-    copyFailed: () => [{ ...state, copyStatus: 'failed' }, []],
-    copyStatusReset: () => [{ ...state, copyStatus: 'idle' }, []],
+    copySucceeded: () => [{ ...state, copyStatus: createCopiedStatus() }, [ContactPopoverCommand.resetCopyStatusLater()]],
+    copyFailed: () => [{ ...state, copyStatus: createFailedCopyStatus() }, []],
+    copyStatusReset: () => [{ ...state, copyStatus: createIdleCopyStatus() }, []],
   })

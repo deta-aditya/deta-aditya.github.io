@@ -3,6 +3,7 @@ import {
   countRoles,
   createCareerSpan,
   createContactChannels,
+  filterChannelsByKind,
   createRoleCatalog,
   getLeftCss,
   getRoleAccent,
@@ -19,7 +20,7 @@ import { useExperienceState } from '../experience-store'
 import { useSelectedRole } from '../hooks/use-selected-role'
 
 const CATALOG = createRoleCatalog()
-const CHANNELS = createContactChannels()
+const DOWNLOADS = filterChannelsByKind(createContactChannels(), ['curriculumVitae'])
 
 const toItems = (catalog: RoleCatalog, selected: RoleIndex): readonly RoleItem[] =>
   catalog.map((role, position) => {
@@ -41,5 +42,5 @@ export const RoleSelectorContainer = () => {
   const shownIndex = useExperienceState((state) => state.shownIndex)
   const { selectRole } = useSelectedRole()
 
-  return <RoleSelector roles={toItems(CATALOG, shownIndex)} channels={CHANNELS} onSelect={selectRole} />
+  return <RoleSelector roles={toItems(CATALOG, shownIndex)} downloads={DOWNLOADS} onSelect={selectRole} />
 }
