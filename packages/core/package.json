@@ -1,0 +1,24 @@
+{
+  "name": "@deta-aditya/core",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "conventions": {
+    "category": "core"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@detaditya/gado": "^0.1.0",
+    "@detaditya/yamin": "^0.1.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}
