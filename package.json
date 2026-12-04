@@ -1,0 +1,32 @@
+{
+  "name": "@deta-aditya/root",
+  "private": true,
+  "type": "module",
+  "conventions": {
+    "version": "0.4.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @deta-aditya/web",
+    "build": "npm run build -w @deta-aditya/web",
+    "preview": "npm run preview -w @deta-aditya/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint ."
+  },
+  "overrides": {
+    "@babel/parser": "7.29.15",
+    "@babel/types": "7.29.15"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.74.0"
+  }
+}
